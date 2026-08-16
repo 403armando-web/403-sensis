@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>403 SENSIS</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:Arial,Helvetica,sans-serif;
+      background:linear-gradient(135deg,#050505,#151515);
+      color:#fff;
+      display:flex;
+      justify-content:center;
+      padding:24px 14px;
+    }
+    .app{width:100%;max-width:520px}
+    .title{text-align:center;font-size:34px;font-weight:900;letter-spacing:2px;margin:10px 0 5px}
+    .sub{text-align:center;color:#aaa;margin-bottom:22px}
+    .card{
+      background:#101010;
+      border:1px solid #2c2c2c;
+      border-radius:20px;
+      padding:20px;
+      margin-bottom:16px;
+      box-shadow:0 10px 30px #0008;
+    }
+    label{display:block;font-weight:700;margin-bottom:8px}
+    select,input{
+      width:100%;
+      border:1px solid #383838;
+      background:#1b1b1b;
+      color:#fff;
+      border-radius:12px;
+      padding:13px;
+      font-size:16px;
+      outline:none;
+    }
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .sens{
+      display:flex;
+      justify-content:space-between;
+      padding:13px 14px;
+      margin:8px 0;
+      background:#191919;
+      border-radius:12px;
+      border:1px solid #292929;
+    }
+    .sens span:last-child{font-weight:900}
+    button{
+      width:100%;
+      border:0;
+      border-radius:13px;
+      padding:14px;
+      font-size:16px;
+      font-weight:900;
+      cursor:pointer;
+      background:#fff;
+      color:#000;
+      margin-top:14px;
+    }
+    button:active{transform:scale(.98)}
+    .result{display:none}
+    .small{font-size:13px;color:#888;text-align:center;margin-top:15px}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="title">403 SENSIS</div>
+    <div class="sub">Generador de sensibilidad</div>
+
+    <section class="card">
+      <label for="device">Selecciona tu dispositivo</label>
+      <select id="device">
+        <option value="iphone">iPhone</option>
+        <option value="android">Android</option>
+        <option value="ipad">iPad / Tablet</option>
+        <option value="pc">PC / Emulador</option>
+      </select>
+
+      <label for="style" style="margin-top:16px">Estilo de juego</label>
+      <select id="style">
+        <option value="balanced">Equilibrado</option>
+        <option value="rush">Rush</option>
+        <option value="precision">Precisión</option>
+        <option value="headshot">Headshot</option>
+      </select>
+
+      <button onclick="generate()">GENERAR SENSIBILIDAD</button>
+    </section>
+
+    <section class="card result" id="result">
+      <div class="sens"><span>General</span><span id="general">0</span></div>
+      <div class="sens"><span>Punto rojo</span><span id="red">0</span></div>
+      <div class="sens"><span>Mira 2x</span><span id="x2">0</span></div>
+      <div class="sens"><span>Mira 4x</span><span id="x4">0</span></div>
+      <div class="sens"><span>Mira AWM</span><span id="awm">0</span></div>
+      <div class="sens"><span>Vista libre</span><span id="free">0</span></div>
+      <button onclick="copySensi()">COPIAR SENSIBILIDAD</button>
+      <div class="small" id="copied"></div>
+    </section>
+
+    <div class="small">403-sensis • Generador para todos los dispositivos</div>
+  </main>
+
+<script>
+function generate(){
+  const device=document.getElementById("device").value;
+  const style=document.getElementById("style").value;
+
+  const base={
+    iphone:[190,185,175,165,150,190],
+    android:[195,190,180,170,155,195],
+    ipad:[180,175,165,155,145,180],
+    pc:[170,165,155,145,135,170]
+  }[device];
+
+  const mod={
+    balanced:[0,0,0,0,0,0],
+    rush:[5,5,3,2,0,5],
+    precision:[-5,-3,-5,-5,-5,-3],
+    headshot:[3,7,5,3,2,5]
+  }[style];
+
+  const vals=base.map((v,i)=>Math.max(1,Math.min(200,v+mod[i])));
+  ["general","red","x2","x4","awm","free"].forEach((id,i)=>{
+    document.getElementById(id).textContent=vals[i];
+  });
+  document.getElementById("result").style.display="block";
+  document.getElementById("copied").textContent="";
+}
+
+function copySensi(){
+  const text=
+`403 SENSIS
+General: ${document.getElementById("general").textContent}
+Punto rojo: ${document.getElementById("red").textContent}
+Mira 2x: ${document.getElementById("x2").textContent}
+Mira 4x: ${document.getElementById("x4").textContent}
+Mira AWM: ${document.getElementById("awm").textContent}
+Vista libre: ${document.getElementById("free").textContent}`;
+
+  navigator.clipboard.writeText(text).then(()=>{
+    document.getElementById("copied").textContent="✓ Sensibilidad copiada";
+  }).catch(()=>{
+    document.getElementById("copied").textContent="Selecciona y copia el resultado manualmente.";
+  });
+}
+</script>
+</body>
+</html>
